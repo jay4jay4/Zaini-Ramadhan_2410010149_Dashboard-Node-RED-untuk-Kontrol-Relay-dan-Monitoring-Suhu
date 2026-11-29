@@ -1,0 +1,304 @@
+[
+    {
+        "id": "tab_tugas",
+        "type": "tab",
+        "label": "Tugas - Kontrol Relay dan Monitoring Suhu",
+        "disabled": false,
+        "info": "NIM 2410010149 - Dashboard Node-RED: monitoring suhu, kontrol relay, dan PWM"
+    },
+    {
+        "id": "mqtt_broker_tugas",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Lokal",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "NodeRED-2410010149",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "closeTopic": "",
+        "willTopic": ""
+    },
+    {
+        "id": "ui_tab_tugas",
+        "type": "ui_tab",
+        "name": "Dashboard 2410010149",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "ui_grp_monitoring",
+        "type": "ui_group",
+        "name": "Monitoring",
+        "tab": "ui_tab_tugas",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "ui_grp_kontrol",
+        "type": "ui_group",
+        "name": "Kontrol",
+        "tab": "ui_tab_tugas",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "mqtt_in_suhu",
+        "type": "mqtt in",
+        "z": "tab_tugas",
+        "name": "Suhu dari perangkat",
+        "topic": "iot/2410010149/sensor/suhu",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "mqtt_broker_tugas",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 100,
+        "wires": [
+            [
+                "fn_parse_suhu"
+            ]
+        ]
+    },
+    {
+        "id": "fn_parse_suhu",
+        "type": "function",
+        "z": "tab_tugas",
+        "name": "Parse Float",
+        "func": "msg.payload = parseFloat(msg.payload);\nif (isNaN(msg.payload)) {\n    return null; // abaikan data yang bukan angka\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 100,
+        "wires": [
+            [
+                "ui_gauge_suhu"
+            ]
+        ]
+    },
+    {
+        "id": "ui_gauge_suhu",
+        "type": "ui_gauge",
+        "z": "tab_tugas",
+        "name": "Suhu",
+        "group": "ui_grp_monitoring",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Suhu (°C)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 620,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "ui_switch_relay",
+        "type": "ui_switch",
+        "z": "tab_tugas",
+        "name": "Kontrol Relay",
+        "label": "Relay",
+        "tooltip": "Klik untuk ON/OFF relay",
+        "group": "ui_grp_kontrol",
+        "order": 1,
+        "width": "6",
+        "height": "2",
+        "passthru": false,
+        "decouple": "false",
+        "topic": "iot/2410010149/aktuator/relay",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 170,
+        "y": 200,
+        "wires": [
+            [
+                "mqtt_out_relay"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_relay",
+        "type": "mqtt out",
+        "z": "tab_tugas",
+        "name": "Perintah Relay",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_tugas",
+        "x": 420,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "ui_slider_pwm",
+        "type": "ui_slider",
+        "z": "tab_tugas",
+        "name": "Slider PWM",
+        "label": "PWM (0-255)",
+        "tooltip": "Atur kecerahan LED",
+        "group": "ui_grp_kontrol",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "outs": "end",
+        "topic": "iot/2410010149/aktuator/pwm",
+        "topicType": "str",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "className": "",
+        "x": 170,
+        "y": 280,
+        "wires": [
+            [
+                "mqtt_out_pwm"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_pwm",
+        "type": "mqtt out",
+        "z": "tab_tugas",
+        "name": "Perintah PWM",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_tugas",
+        "x": 420,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_status_relay",
+        "type": "mqtt in",
+        "z": "tab_tugas",
+        "name": "Status Relay (feedback)",
+        "topic": "iot/2410010149/status/relay",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "mqtt_broker_tugas",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 370,
+        "wires": [
+            [
+                "ui_text_relay"
+            ]
+        ]
+    },
+    {
+        "id": "ui_text_relay",
+        "type": "ui_text",
+        "z": "tab_tugas",
+        "group": "ui_grp_kontrol",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "name": "Status Relay",
+        "label": "Status Relay",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 440,
+        "y": 370,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_status_pwm",
+        "type": "mqtt in",
+        "z": "tab_tugas",
+        "name": "Status PWM (feedback)",
+        "topic": "iot/2410010149/status/pwm",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "mqtt_broker_tugas",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 440,
+        "wires": [
+            [
+                "ui_text_pwm"
+            ]
+        ]
+    },
+    {
+        "id": "ui_text_pwm",
+        "type": "ui_text",
+        "z": "tab_tugas",
+        "group": "ui_grp_kontrol",
+        "order": 4,
+        "width": "6",
+        "height": "1",
+        "name": "Status PWM",
+        "label": "Nilai PWM",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 440,
+        "y": 440,
+        "wires": []
+    }
+]
